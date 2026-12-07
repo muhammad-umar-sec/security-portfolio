@@ -1,0 +1,34 @@
+title: Office Application Spawns PowerShell With Encoded Command
+id: 6c1e5a52-0000-4000-8000-000000000001
+status: experimental
+description: >
+  Detects Word or Excel starting powershell.exe with an encoded command.
+  Typical of macro-based phishing. Requiring the encoded switch keeps approved
+  Office-driven scripts that use -File from alerting.
+author: Muhammad Umar
+tags:
+  - attack.execution
+  - attack.t1059.001
+  - attack.defense_evasion
+  - attack.t1027
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  parent_office:
+    ParentImage|endswith:
+      - '\WINWORD.EXE'
+      - '\EXCEL.EXE'
+  child_powershell:
+    Image|endswith: '\powershell.exe'
+  encoded:
+    CommandLine|contains:
+      - ' -enc '
+      - ' -EncodedCommand '
+      - ' -e '
+  condition: parent_office and child_powershell and encoded
+falsepositives:
+  - Rare Office add-ins that launch encoded PowerShell (verify and allowlist by hash)
+level: high
+# Trade-off: macros that launch PowerShell without an encoded command are missed.
+# Keep a low-severity hunt for Office parent + PowerShell without the encoded filter.

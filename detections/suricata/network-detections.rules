@@ -1,0 +1,10 @@
+# Muhammad Umar - example Suricata rules (tested offline with synthetic traffic)
+# Adjust $EXTERNAL_NET / $HOME_NET and thresholds to your environment.
+
+# Repeated SSH connection attempts from one external source (T1110)
+alert tcp $EXTERNAL_NET any -> $HOME_NET 22 (msg:"EXAMPLE SSH repeated connections from one source"; flow:to_server; flags:S; threshold:type both, track by_src, count 5, seconds 60; classtype:attempted-admin; sid:9100001; rev:1;)
+
+# Repeated DNS queries for the same name from one host (possible beaconing, T1071.004)
+# Replace the content with a domain from your threat intelligence. Suricata cannot
+# measure timing regularity, so pair this with the Python beacon finder.
+alert dns $HOME_NET any -> any any (msg:"EXAMPLE DNS repeated queries for suspect domain"; dns.query; content:"example-suspect-domain.test"; nocase; threshold:type both, track by_src, count 10, seconds 900; classtype:trojan-activity; sid:9100002; rev:1;)
